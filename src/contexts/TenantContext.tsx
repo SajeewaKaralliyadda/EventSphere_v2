@@ -1,3 +1,4 @@
+import { logger } from "../lib/logger";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 // Represents the structure of a University (Tenant)
@@ -37,7 +38,7 @@ export const TenantProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         // Default to the first mock tenant
         setCurrentTenant(MOCK_TENANTS[0]);
       } catch (error) {
-        console.error("Failed to load tenant", error);
+        logger.error("Failed to load tenant", error);
       } finally {
         setIsLoading(false);
       }

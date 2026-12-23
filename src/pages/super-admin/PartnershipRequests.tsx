@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from 'react';
 import { 
   Building2, 
@@ -31,7 +32,7 @@ export default function PartnershipRequests() {
       const data = await getPartnershipRequests();
       setRequests(data);
     } catch (error) {
-      console.error('Failed to fetch partnership requests:', error);
+      logger.error('Failed to fetch partnership requests:', error);
       toast.error('Failed to load partnership requests');
     } finally {
       setLoading(false);

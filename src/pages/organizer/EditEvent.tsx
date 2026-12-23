@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Upload, Image as ImageIcon, Calendar, Clock, MapPin, Ticket, DollarSign, FileText, Info, ArrowLeft, CheckCircle2 } from 'lucide-react';
@@ -42,7 +43,7 @@ export default function EditEvent() {
           capacity: String(data.totalCapacity),
         }));
       })
-      .catch(err => console.error("Failed to load event", err));
+      .catch(err => logger.error("Failed to load event", err));
   }, [user?.id, id]);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -64,7 +65,7 @@ export default function EditEvent() {
         navigate('/organizer');
       }, 2000);
     } catch (err) {
-      console.error("Failed to update event", err);
+      logger.error("Failed to update event", err);
     }
   };
 

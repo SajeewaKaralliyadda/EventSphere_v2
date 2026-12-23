@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircle, Loader2, Ticket } from 'lucide-react';
@@ -23,7 +24,7 @@ export default function CheckoutSuccess() {
         setStatus('success');
       })
       .catch((err) => {
-        console.error('Confirmation error:', err);
+        logger.error('Confirmation error:', err);
         setStatus('error');
         toast.error('Payment confirmation failed. Please contact support.');
       });

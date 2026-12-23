@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect, useCallback } from "react";
 import SidebarLayout from "../../components/ui/SidebarLayout";
 import {
@@ -124,7 +125,7 @@ export default function TeamManagement() {
       await resendTeamMemberInvite(user.id, memberId);
       toast.success("Invitation resent successfully!");
     } catch (error: any) {
-      console.error('Failed to resend invite', error);
+      logger.error('Failed to resend invite', error);
       toast.error(error.response?.data?.message ?? "Failed to resend the invitation.");
     } finally {
       setResendingInviteId(null);

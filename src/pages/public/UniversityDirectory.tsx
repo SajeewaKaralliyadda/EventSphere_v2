@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from 'react';
 import { Building2, Search, ArrowRight, MapPin } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -18,7 +19,7 @@ export default function UniversityDirectory() {
         setLoading(false);
       })
       .catch(err => {
-        console.error("Failed to load universities", err);
+        logger.error("Failed to load universities", err);
         setLoading(false);
       });
   }, []);

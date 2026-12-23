@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
@@ -52,7 +53,7 @@ export default function TenantAdminDashboard() {
           setSalesData(ticketData);
         }
       } catch (error) {
-        console.error('Failed to fetch stats:', error);
+        logger.error('Failed to fetch stats:', error);
       }
     };
     fetchStats();

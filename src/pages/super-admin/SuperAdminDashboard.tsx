@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect, Fragment } from 'react';
 import {
   Building2,
@@ -62,7 +63,7 @@ export default function SuperAdminDashboard() {
       setTenantCount(tenants.filter((t) => t.active).length);
       setRevenueData(buildRevenueChart([]));
     } catch (err) {
-      console.error('Dashboard load error:', err);
+      logger.error('Dashboard load error:', err);
     } finally {
       setIsLoading(false);
     }

@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getUniversityBySlug, discoverEvents, TenantSummaryResponse, PublicEventResponse } from '../../services/publicService';
@@ -50,12 +51,12 @@ export default function UniversityDetail() {
             setEvents(page.content.map(e => toEventData(e, data.name)));
           })
           .catch(err => {
-            console.error("Failed to fetch university events", err);
+            logger.error("Failed to fetch university events", err);
           })
           .finally(() => setLoadingEvents(false));
       })
       .catch(err => {
-        console.error("Failed to fetch university details", err);
+        logger.error("Failed to fetch university details", err);
         setError("University not found.");
         setLoading(false);
       });

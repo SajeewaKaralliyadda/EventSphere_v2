@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ArrowLeft, Calendar as CalendarIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -31,7 +32,7 @@ export default function AttendeeCalendar() {
       .then(([upcoming, past]) => {
         setTickets([...upcoming, ...past]);
       })
-      .catch(err => console.error('Failed to load tickets for calendar', err));
+      .catch(err => logger.error('Failed to load tickets for calendar', err));
   }, []);
 
   const getEventsForDay = (day: Date) => {

@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -26,7 +27,7 @@ export default function LoginPage() {
       .then((data) => {
         if (mounted) setStats(data);
       })
-      .catch((err) => console.error("Failed to fetch platform stats", err));
+      .catch((err) => logger.error("Failed to fetch platform stats", err));
     return () => {
       mounted = false;
     };
@@ -72,7 +73,7 @@ export default function LoginPage() {
         navigate("/", { replace: true });
       }
     } catch (err: any) {
-      console.error("Login Error:", err);
+      logger.error("Login Error:", err);
       // Translate Supabase AuthApiError (400) into a friendly message
       const isInvalidCreds =
         err?.status === 400 ||

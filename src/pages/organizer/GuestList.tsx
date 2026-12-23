@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from 'react';
 import SidebarLayout from '../../components/ui/SidebarLayout';
 import { Download, Mail, Search, X } from 'lucide-react';
@@ -26,7 +27,7 @@ export default function GuestList() {
           setEvents(data);
           if (data.length > 0) setSelectedEventId(data[0].id);
         })
-        .catch(e => console.error("Failed to fetch events", e));
+        .catch(e => logger.error("Failed to fetch events", e));
     }
   }, [user?.id]);
 

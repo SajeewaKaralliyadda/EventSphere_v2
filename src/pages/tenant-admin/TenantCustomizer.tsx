@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from 'react';
 import SidebarLayout from '../../components/ui/SidebarLayout';
 import { Image as ImageIcon, Palette, Save, Type } from 'lucide-react';
@@ -42,7 +43,7 @@ export default function TenantCustomizer() {
       await updateCustomization(payload, undefined);
       toast.success('Settings updated successfully!');
     } catch (error) {
-      console.error('Failed to save settings:', error);
+      logger.error('Failed to save settings:', error);
       toast.error('Failed to save settings. Please try again.');
     } finally {
       setIsSaving(false);

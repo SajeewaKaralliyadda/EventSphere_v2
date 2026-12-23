@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from 'react';
 import SidebarLayout from '../../components/ui/SidebarLayout';
 import { 
@@ -36,7 +37,7 @@ export default function OrganizerReports() {
     if (user?.id) {
       listEvents(user.id)
         .then(data => setMyEvents(data))
-        .catch(err => console.error(err));
+        .catch(err => logger.error(err));
     }
   }, [user?.id]);
 

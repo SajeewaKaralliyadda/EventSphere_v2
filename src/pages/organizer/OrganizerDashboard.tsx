@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import SidebarLayout from "../../components/ui/SidebarLayout";
@@ -60,7 +61,7 @@ export default function OrganizerDashboard() {
       const events = await listEvents(user.id);
       setMyEvents(events);
     } catch (error) {
-      console.error("Dashboard fetch error:", error);
+      logger.error("Dashboard fetch error:", error);
       toast.error("Failed to load events.");
     } finally {
       setIsLoading(false);

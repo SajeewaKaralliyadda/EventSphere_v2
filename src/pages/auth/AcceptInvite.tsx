@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Globe, AlertCircle, KeyRound, CheckCircle2, Eye, EyeOff } from "lucide-react";
@@ -88,7 +89,7 @@ export default function AcceptInvite() {
         const { data: me } = await api.get<{ role: Role }>("/api/identity/users/me");
         existingRole = me?.role;
       } catch (e) {
-        console.warn("Failed to fetch existing profile role before registration");
+        logger.warn("Failed to fetch existing profile role before registration");
       }
 
       const meta = user.user_metadata as Record<string, string | undefined>;
@@ -145,7 +146,7 @@ export default function AcceptInvite() {
 
       setTimeout(() => navigate("/login", { replace: true }), 1200);
     } catch (err: unknown) {
-      console.error(err);
+      logger.error(err);
       const message =
         err && typeof err === "object" && "message" in err
           ? String((err as { message?: string }).message)

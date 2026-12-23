@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
@@ -87,7 +88,7 @@ export default function TenantAdminSetup() {
         window.location.href = "/tenant-admin"; // Force reload to apply session
       }, 1500);
     } catch (err: any) {
-      console.error("Setup failed:", err);
+      logger.error("Setup failed:", err);
       setError(err.message || "Registration failed. Please contact support.");
     } finally {
       setIsLoading(false);

@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Globe, Upload, AlertCircle, Eye, EyeOff } from "lucide-react";
@@ -52,7 +53,7 @@ async function uploadStudentIdCard(file: File, userId: string): Promise<string> 
     const { data } = supabase.storage.from("id-cards").getPublicUrl(path);
     return data.publicUrl;
   }
-  console.warn("id-cards storage upload failed, using mock URL", error);
+  logger.warn("id-cards storage upload failed, using mock URL", error);
   await new Promise((r) => setTimeout(r, 450));
   return `https://cdn.eventsphere.app/mock/id-cards/${userId}/${crypto.randomUUID()}`;
 }
@@ -108,7 +109,7 @@ export default function SignUpPage() {
           setTenants(formatted);
         }
       } catch (e) {
-        console.error(e);
+        logger.error(e);
         if (!cancelled) {
           setTenantsError("Could not load universities. Please refresh the page.");
           setTenants([]);
@@ -131,7 +132,7 @@ export default function SignUpPage() {
           if (!cancelled) setFaculties(data || []);
         })
         .catch((err) => {
-          console.error("Failed to fetch faculties", err);
+          logger.error("Failed to fetch faculties", err);
           if (!cancelled) setFaculties([]);
         })
         .finally(() => {
@@ -206,7 +207,7 @@ export default function SignUpPage() {
       const { data } = supabase.storage.from("approval-docs").getPublicUrl(path);
       return data.publicUrl;
     }
-    console.warn("approval-docs storage upload failed, using mock URL", error);
+    logger.warn("approval-docs storage upload failed, using mock URL", error);
     await new Promise((r) => setTimeout(r, 450));
     return `https://cdn.eventsphere.app/mock/approval-docs/${userId}/${crypto.randomUUID()}`;
   };
@@ -360,7 +361,7 @@ export default function SignUpPage() {
         navigate("/attendee", { replace: true });
       }
     } catch (err: unknown) {
-      console.error("Sign up failed:", err);
+      logger.error("Sign up failed:", err);
       const message =
         err && typeof err === "object" && "message" in err
           ? String((err as { message?: string }).message)

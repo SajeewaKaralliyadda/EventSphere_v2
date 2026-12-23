@@ -1,3 +1,4 @@
+import { logger } from "../../lib/logger";
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, QrCode, Calendar, MapPin, Clock, ShieldCheck, User, AlertTriangle } from 'lucide-react';
@@ -165,7 +166,7 @@ export default function DigitalPassModal({ isOpen, onClose, ticket }: DigitalPas
                   <button 
                     onClick={() => {
                       // Implement refund request logic here
-                      console.log('Refund requested for ticket:', ticket.id);
+                      logger.log('Refund requested for ticket:', ticket.id);
                       setIsCancelDialogOpen(false);
                       onClose();
                     }}

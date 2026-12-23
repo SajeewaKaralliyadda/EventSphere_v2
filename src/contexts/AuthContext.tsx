@@ -1,3 +1,4 @@
+import { logger } from "../lib/logger";
 import React, {
   createContext,
   useContext,
@@ -117,7 +118,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         );
         setUser(mapBackendToUser(data));
       } catch (error) {
-        console.error("Error fetching user profile:", error);
+        logger.error("Error fetching user profile:", error);
         setUser(null);
       } finally {
         setIsLoading(false);
@@ -185,7 +186,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       setIsLoading(false);
       return { status: mapped.status, role: mapped.role };
     } catch (e) {
-      console.error("Failed to load profile after login:", e);
+      logger.error("Failed to load profile after login:", e);
       setIsLoading(false);
       throw e;
     }

@@ -1,3 +1,4 @@
+import { logger } from "../lib/logger";
 import { useEffect, useRef } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
@@ -35,7 +36,7 @@ export function useWebSocket({ onNotificationReceived }: WebSocketHookProps) {
         stompClient.connectHeaders = { Authorization: `Bearer ${session.access_token}` };
       },
       debug: (str) => {
-        // console.log(str);
+        // logger.log(str);
       },
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
@@ -43,7 +44,7 @@ export function useWebSocket({ onNotificationReceived }: WebSocketHookProps) {
     });
 
     client.onConnect = () => {
-      console.log("Connected to STOMP");
+      logger.log("Connected to STOMP");
       // Subscribes to user-specific topic to receive real-time updates
       client.subscribe(`/topic/notifications/${user.id}`, (message) => {
         if (message.body) {
@@ -60,7 +61,7 @@ export function useWebSocket({ onNotificationReceived }: WebSocketHookProps) {
 
     client.onStompError = (frame) => {
       // Do not print frame bodies: they can echo request details (Policy 2.2 statement 7).
-      console.error("WebSocket connection refused by the server:", frame.headers["message"]);
+      logger.error("WebSocket connection refused by the server:", frame.headers["message"]);
     };
 
     // Initiates the WebSocket connection
