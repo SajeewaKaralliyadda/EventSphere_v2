@@ -21,14 +21,14 @@ export default function QRScannerMobile() {
       setScanStatus('valid');
       setScannedData({
         name: data.attendeeName || data.name || 'Attendee',
-        ticketId: ticketId,
         tier: data.ticketTierName || data.tier || 'Valid Pass',
+        message: data.message || 'Checked In',
         timestamp: new Date().toLocaleTimeString()
       });
     } catch (error: any) {
       setScanStatus('invalid');
       setScannedData({
-        reason: error.response?.data?.message || 'Ticket already used or invalid QR code.',
+        reason: error.response?.data?.error || error.response?.data?.message || 'Ticket already used or invalid QR code.',
         timestamp: new Date().toLocaleTimeString()
       });
     }
@@ -143,7 +143,7 @@ export default function QRScannerMobile() {
           <div className="relative z-10 w-full px-8 mt-12 flex flex-col items-center">
             <input 
               type="text"
-              placeholder="Enter Ticket ID / Reference Code"
+              placeholder="Enter Signed Ticket Token"
               value={manualTicketId}
               onChange={(e) => setManualTicketId(e.target.value)}
               className="w-full bg-white/10 border border-white/20 text-white placeholder-white/50 rounded-xl px-4 py-4 mb-4 outline-none focus:ring-2 focus:ring-blue-500 text-center text-lg tracking-widest"
@@ -202,8 +202,8 @@ export default function QRScannerMobile() {
                   </div>
                   <div className="flex justify-between">
                     <div>
-                      <p className="text-sm text-slate-500 dark:text-slate-400">Ticket ID</p>
-                      <p className="font-medium text-slate-900 dark:text-white">{scannedData.ticketId}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">Status</p>
+                      <p className="font-medium text-emerald-600 dark:text-emerald-400">{scannedData.message}</p>
                     </div>
                     <div>
                       <p className="text-sm text-slate-500 dark:text-slate-400">Tier</p>
