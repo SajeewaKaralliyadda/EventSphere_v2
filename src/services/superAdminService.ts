@@ -31,6 +31,9 @@ export interface PayoutResponse {
   status: 'PENDING' | 'PAID';
   date: string;
   transactionRef?: string;
+  paidBy?: string;
+  paidAt?: string;
+  paymentReason?: string;
 }
 
 export interface GeneralCampaignRequest {
@@ -144,16 +147,18 @@ export const listPayouts = (): Promise<PayoutResponse[]> =>
 /**
  * PUT /api/v1/superadmin/payouts/{payoutId}/mark-paid
  *
- * Marks a pending payout as paid, recording the transaction reference.
- * Body: { transactionRef: string }
+ * Marks a pending payout as paid, recording the signed-in admin, bank reference and reason.
+ * Body: { transactionRef: string, reason: string }
  */
 export const markPayoutAsPaid = (
   payoutId: string,
   transactionRef: string,
+  reason: string,
 ): Promise<PayoutResponse> =>
   api
     .put<PayoutResponse>(`/api/v1/superadmin/payouts/${payoutId}/mark-paid`, {
       transactionRef,
+      reason,
     })
     .then(r => r.data);
 
