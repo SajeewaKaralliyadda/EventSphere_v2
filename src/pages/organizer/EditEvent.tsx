@@ -1,5 +1,5 @@
 import { logger } from "../../lib/logger";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Upload, Image as ImageIcon, Calendar, Clock, MapPin, Ticket, DollarSign, FileText, Info, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import SidebarLayout from '../../components/ui/SidebarLayout';
