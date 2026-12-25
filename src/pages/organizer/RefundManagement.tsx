@@ -13,6 +13,9 @@ import {
   type EventResponse, type BookingResponse, type ReceiptPreviewResponse,
 } from '../../services/organizerService';
 
+// Paid bookings the backend accepts for a refund (RefundService). REFUND_PENDING = requested by the attendee.
+const REFUNDABLE_STATUSES = ['CONFIRMED', 'RECEIPT_DISPATCHED', 'REFUND_PENDING'];
+
 // ─── Refund Modal ──────────────────────────────────────────────────────────────
 
 interface RefundModalProps {
@@ -355,7 +358,7 @@ export default function RefundManagement() {
                   </td></tr>
                 ) : filtered.map(booking => {
                   const isGenReceiptLoading = generatingReceiptId === booking.id;
-                  const canRefund = booking.status === 'CONFIRMED' && booking.stripePaymentIntentId;
+                  const canRefund = REFUNDABLE_STATUSES.includes(booking.status) && booking.stripePaymentIntentId;
                   const alreadyRefunded = booking.status === 'REFUNDED';
                   return (
                     <tr key={booking.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
@@ -401,7 +404,7 @@ export default function RefundManagement() {
                               onClick={() => setRefundTarget(booking)}
                               disabled={!canRefund}
                               className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-700 dark:text-red-400 text-xs font-bold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                              title={canRefund ? 'Process Stripe refund' : 'No payment intent — cannot refund'}
+                              title={canRefund ? 'Process Stripe refund' : 'No completed Stripe payment to refund'}
                             >
                               <XCircle className="w-3.5 h-3.5" /> Refund
                             </button>
