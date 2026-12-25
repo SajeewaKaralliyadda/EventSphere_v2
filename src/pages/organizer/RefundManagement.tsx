@@ -34,9 +34,13 @@ function RefundModal({ booking, onClose, onSuccess }: RefundModalProps) {
       toast.error('Enter a refund percentage greater than 0.');
       return;
     }
+    if (!reason.trim()) {
+      toast.error('Enter a reason for the refund.');
+      return;
+    }
     setIsProcessing(true);
     try {
-      await issueRefund(booking.id, percentage as number, reason.trim() || undefined);
+      await issueRefund(booking.id, percentage as number, reason.trim());
       toast.success('Refund processed successfully via Stripe!');
       onSuccess(booking.id);
       onClose();
@@ -102,10 +106,13 @@ function RefundModal({ booking, onClose, onSuccess }: RefundModalProps) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Reason <span className="text-slate-400 font-normal">(optional)</span></label>
-              <textarea rows={2} value={reason} onChange={e => setReason(e.target.value)}
+              <label htmlFor="refund-reason" className="block text-sm font-medium mb-2">Reason <span className="text-red-500">*</span></label>
+              <textarea id="refund-reason" required maxLength={500} rows={2} value={reason} onChange={e => setReason(e.target.value)}
                 placeholder="e.g. Event cancelled due to weather"
                 className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 resize-none text-sm" />
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Saved with your account and the time on the refund record.
+              </p>
             </div>
           </div>
 
@@ -113,7 +120,7 @@ function RefundModal({ booking, onClose, onSuccess }: RefundModalProps) {
             <button onClick={onClose} className="px-5 py-2.5 rounded-xl font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
               Cancel
             </button>
-            <button onClick={handleConfirm} disabled={isProcessing || percentage === ''}
+            <button onClick={handleConfirm} disabled={isProcessing || percentage === '' || !reason.trim()}
               className="px-5 py-2.5 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2">
               {isProcessing ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing Stripe…</> : 'Confirm & Refund'}
             </button>
