@@ -98,7 +98,6 @@ export interface ReceiptPreviewResponse {
 }
 
 export interface RefundResult {
-  refundId: string;
   status: string;
   amount: number;
   currency: string;
@@ -343,18 +342,18 @@ export const dispatchReceipt = (bookingId: string, customHtmlBody: string): Prom
 /**
  * POST /api/v1/organizers/bookings/{bookingId}/refund
  *
- * Body: { refundPercentage: number (0.01–100), reason?: string }
- * Returns Stripe refund details.
+ * Body: { refundPercentage: number (0.01–100), reason: string }
+ * The reason is stored with the refund record. No Stripe IDs are returned.
  */
 export const issueRefund = (
   bookingId: string,
   refundPercentage: number,
-  reason?: string
+  reason: string
 ): Promise<RefundResult> =>
   api
     .post<RefundResult>(`/api/v1/organizers/bookings/${bookingId}/refund`, {
       refundPercentage,
-      reason: reason ?? null,
+      reason,
     })
     .then(r => r.data);
 

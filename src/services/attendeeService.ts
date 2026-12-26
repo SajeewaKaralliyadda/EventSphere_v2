@@ -216,10 +216,16 @@ export const createBooking = (
 
 /**
  * POST /api/v1/attendee/bookings/confirm
- * Confirms a booking after successful Stripe payment.
+ * Reads the status of the signed-in user's own checkout. It does not confirm anything: the
+ * booking is confirmed by Stripe's signed webhook (Policy 2.4).
  */
-export const confirmBooking = (sessionId: string): Promise<void> =>
-  api.post(`/api/v1/attendee/bookings/confirm`, { sessionId }).then(() => undefined);
+export const getCheckoutStatus = (sessionId: string): Promise<CheckoutStatusResponse> =>
+  api.post<CheckoutStatusResponse>(`/api/v1/attendee/bookings/confirm`, { sessionId }).then(r => r.data);
+
+export interface CheckoutStatusResponse {
+  bookingId: string;
+  status: string;
+}
 
 /**
  * GET /api/v1/attendee/profile

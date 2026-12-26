@@ -28,6 +28,7 @@ export default function PayoutManagement() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPayout, setSelectedPayout] = useState<Payout | null>(null);
   const [transactionRef, setTransactionRef] = useState('');
+  const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchPayouts = async () => {
@@ -63,15 +64,20 @@ export default function PayoutManagement() {
   const handleMarkAsPaidClick = (payout: Payout) => {
     setSelectedPayout(payout);
     setTransactionRef('');
+    setReason('');
     setIsModalOpen(true);
   };
 
   const handleConfirmPayout = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPayout || !transactionRef) return;
+    if (!selectedPayout) return;
+    if (!transactionRef.trim() || !reason.trim()) {
+      toast.error('Enter both the bank reference and a reason.');
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const updated = await markPayoutAsPaid(selectedPayout.id, transactionRef);
+      const updated = await markPayoutAsPaid(selectedPayout.id, transactionRef.trim(), reason.trim());
       setPayouts((prev) =>
         prev.map((p) => (p.id === updated.id ? updated : p))
       );
@@ -79,7 +85,7 @@ export default function PayoutManagement() {
       setIsModalOpen(false);
       setSelectedPayout(null);
     } catch (err: any) {
-      toast.error(err?.response?.data?.message ?? 'Failed to update payout.');
+      toast.error(err?.response?.data?.error ?? 'Failed to update payout.');
     } finally {
       setIsSubmitting(false);
     }
@@ -324,6 +330,7 @@ export default function PayoutManagement() {
                     <input
                       type="text"
                       required
+                      maxLength={128}
                       placeholder="e.g. TRX-123456789"
                       value={transactionRef}
                       onChange={(e) => setTransactionRef(e.target.value)}
@@ -331,6 +338,22 @@ export default function PayoutManagement() {
                     />
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Enter the bank reference or transaction ID for record keeping.
+                    </p>
+                    <label htmlFor="payout-reason" className="block text-sm font-medium text-slate-900 dark:text-white pt-4">
+                      Reason <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      id="payout-reason"
+                      required
+                      maxLength={500}
+                      rows={2}
+                      placeholder="e.g. Settlement for May ticket sales"
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm resize-none"
+                    />
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Saved with your account and the time on the payout record.
                     </p>
                   </div>
 

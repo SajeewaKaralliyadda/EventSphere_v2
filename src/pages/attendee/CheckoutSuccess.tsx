@@ -3,32 +3,62 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircle, Loader2, Ticket } from 'lucide-react';
 import GlobalNavbar from '../../components/ui/GlobalNavbar';
-import { confirmBooking } from '../../services/attendeeService';
-import { toast } from 'react-hot-toast';
+import { getCheckoutStatus } from '../../services/attendeeService';
+import { isAxiosError } from 'axios';
+
+const PAID_STATUSES = ['CONFIRMED', 'RECEIPT_DISPATCHED'];
+
+// About 45 seconds in 7 calls; the API allows 10 booking calls per minute.
+const POLL_DELAYS_MS = [0, 2000, 3000, 5000, 8000, 12000, 15000];
 
 export default function CheckoutSuccess() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const sessionId = searchParams.get('session_id');
 
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'success' | 'pending' | 'error'>('loading');
+  const [round, setRound] = useState(0);
 
+  // Read-only: waits for Stripe's webhook to confirm the booking on the server (Policy 2.4).
   useEffect(() => {
     if (!sessionId) {
       navigate('/');
       return;
     }
 
-    confirmBooking(sessionId)
-      .then(() => {
-        setStatus('success');
-      })
-      .catch((err) => {
-        logger.error('Confirmation error:', err);
-        setStatus('error');
-        toast.error('Payment confirmation failed. Please contact support.');
-      });
-  }, [sessionId, navigate]);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const check = async (attempt: number) => {
+      let next: 'success' | 'error' | null = null;
+      try {
+        const { status: bookingStatus } = await getCheckoutStatus(sessionId);
+        if (PAID_STATUSES.includes(bookingStatus)) next = 'success';
+        else if (bookingStatus !== 'PENDING_PAYMENT') next = 'error';
+      } catch (err) {
+        logger.error('Checkout status error:', err);
+        const code = isAxiosError(err) ? err.response?.status : undefined;
+        // Network faults, rate limiting and server errors may pass; other 4xx answers will not.
+        if (code && code >= 400 && code < 500 && code !== 429) next = 'error';
+      }
+      if (cancelled) return;
+
+      if (next) setStatus(next);
+      else if (attempt + 1 < POLL_DELAYS_MS.length) schedule(attempt + 1);
+      else setStatus('pending');
+    };
+
+    const schedule = (attempt: number) => {
+      timer = setTimeout(() => check(attempt), POLL_DELAYS_MS[attempt]);
+    };
+
+    setStatus('loading');
+    schedule(0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [sessionId, navigate, round]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 transition-colors duration-500 pb-24">
@@ -38,7 +68,7 @@ export default function CheckoutSuccess() {
           <div className="flex flex-col items-center justify-center space-y-4">
             <Loader2 className="w-16 h-16 animate-spin text-blue-600" />
             <h2 className="text-2xl font-bold">Verifying Payment...</h2>
-            <p className="text-slate-500">Please wait while we confirm your booking with Stripe.</p>
+            <p className="text-slate-500">Please wait while Stripe confirms your payment. This usually takes a few seconds.</p>
           </div>
         )}
 
@@ -71,6 +101,25 @@ export default function CheckoutSuccess() {
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {status === 'pending' && (
+          <div className="flex flex-col items-center justify-center space-y-4">
+            <h2 className="text-2xl font-bold">Your payment is still being processed</h2>
+            <p className="text-slate-500">
+              Please do not pay again. Your tickets will appear in your wallet once the payment is confirmed.
+              If they do not appear, please contact support.
+            </p>
+            <button
+              onClick={() => setRound(r => r + 1)}
+              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors"
+            >
+              Check Again
+            </button>
+            <button onClick={() => navigate('/attendee/wallet')} className="text-blue-600 hover:underline">
+              Go to My Tickets
+            </button>
           </div>
         )}
 

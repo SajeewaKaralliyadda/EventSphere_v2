@@ -3,8 +3,10 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Building2, Star, ArrowLeft, Loader2 } from 'lucide-react';
 import GlobalNavbar from '../../components/ui/GlobalNavbar';
 import EventCard from '../../components/common/EventCard';
-import { getOrganizerProfile, PublicOrganizerResponse, PublicEventResponse } from '../../services/publicService';
+import { getOrganizerProfile, submitDispute, PublicOrganizerResponse, PublicEventResponse } from '../../services/publicService';
 import { type EventData } from '../../components/common/EventCard';
+import { useAuth } from '../../contexts/AuthContext';
+import toast from 'react-hot-toast';
 
 function formatDate(iso: string): string {
   try {
